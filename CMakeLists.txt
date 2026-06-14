@@ -1,27 +1,33 @@
-cmake_minimum_required(VERSION 3.0.2)
-set(CMAKE_CXX_STANDARD 11)
-# For debugging, make sure this is set
-# set(CMAKE_BUILD_TYPE Debug)
-
+cmake_minimum_required(VERSION 3.10)
 project(mushr_gp)
 
-find_package(catkin REQUIRED COMPONENTS
-  roscpp
-  tf2
-)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(SBPL REQUIRED)
-
-find_package(OpenCV REQUIRED)
-
-catkin_package()
-
-include_directories(
-  ${catkin_INCLUDE_DIRS}
-  ${SBPL_INCLUDE_DIRS}
-  ${OpenCV_INCLUDE_DIRS}
-)
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(nav2_msgs REQUIRED)
 
 add_executable(planner_node src/planner.cpp)
 
-target_link_libraries(planner_node ${catkin_LIBRARIES} ${SBPL_LIBRARIES} ${OpenCV_LIBS} yaml-cpp)
+ament_target_dependencies(planner_node
+  rclcpp
+  rclcpp_action
+  geometry_msgs
+  nav_msgs
+  nav2_msgs
+)
+
+install(TARGETS planner_node
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+install(
+  DIRECTORY config launch mprim
+  DESTINATION share/${PROJECT_NAME}
+)
+
+ament_package()
